@@ -22,6 +22,7 @@ static UINT timerPeriod;
 static FullState fs;
 static int autoHide=1;
 static int hz=24;
+#include "feet.h"
 static void schedule(void){
  UINT next=hidden||fs.suppressed||((state&1)&&!docked)?0:(state&16)?16:dragging||(state&4)?33:(state&1)?180:1000/hz;
  if(next==timerPeriod)return;
@@ -36,6 +37,8 @@ static int allocateSurface(int w,int h){
  original=SelectObject(dc,bmp);return 1;
 }
 static void resizePet(){
+ watchFeet(0);
+ if(feet)ShowWindow(feet,SW_HIDE);
  SystemParametersInfoW(SPI_GETWORKAREA,0,&area,0);SW=area.right-area.left;floorY=area.bottom-area.top;
  MONITORINFO mi={.cbSize=sizeof mi};
  POINT origin={0,0};
@@ -92,6 +95,7 @@ static void display(){
      if(!IsWindowVisible(feet))ShowWindow(feet,SW_SHOWNOACTIVATE);
    }else ShowWindow(feet,SW_HIDE);
  }else if(feet&&IsWindowVisible(feet))ShowWindow(feet,SW_HIDE);
+ watchFeet(IsWindowVisible(feet));
  if(!UpdateLayeredWindow(pet,NULL,&dest,&size,dc,&source,0,&bf,ULW_ALPHA))snprintf(errorMsg,sizeof errorMsg,"UpdateLayeredWindow: %lu",GetLastError());
 }
 static int foregroundFull(void){
@@ -115,6 +119,7 @@ static void syncVisible(void){
  then=GetTickCount64();
  if(hidden||fs.suppressed){
    if(dragging){dragging=0;input(3);ReleaseCapture();}
+   watchFeet(0);
    ShowWindow(feet,SW_HIDE);
    ShowWindow(pet,SW_HIDE);
  }else{
@@ -174,7 +179,7 @@ static void menu(){
  display();
 }
 static LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM w,LPARAM l){
- if(taskbarCreated&&msg==taskbarCreated){Shell_NotifyIconW(NIM_ADD,&tray);return 0;}
+ if(taskbarCreated&&msg==taskbarCreated){Shell_NotifyIconW(NIM_ADD,&tray);checkFeet();return 0;}
  switch(msg){
  case WM_MOUSEACTIVATE:return MA_NOACTIVATE;
  case WM_LBUTTONDOWN:if(!menuOpen&&!dragging&&!(state&1)){dragging=1;then=GetTickCount64();SetCapture(h);input(1);schedule();}return 0;
@@ -183,8 +188,8 @@ static LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM w,LPARAM l){
  case WM_RBUTTONUP:menu();return 0;
  case TRAY:if(l==WM_RBUTTONUP||l==WM_LBUTTONUP)menu();return 0;
  case WM_SETTINGCHANGE:if(w!=SPI_SETWORKAREA)return 0;case WM_DISPLAYCHANGE:if(pet&&ctx)resizePet();return 0;
- case WM_TIMER:if(w==2)pollFull();else if(w==1&&(!(state&1)||docked))display();return 0;
- case WM_DESTROY:closing=1;if(feet)DestroyWindow(feet);KillTimer(h,2);KillTimer(h,1);Shell_NotifyIconW(NIM_DELETE,&tray);PostQuitMessage(0);return 0;
+ case WM_TIMER:if(w==FEET_TIMER)checkFeet();else if(w==2)pollFull();else if(w==1&&(!(state&1)||docked))display();return 0;
+ case WM_DESTROY:closing=1;watchFeet(0);if(feet)DestroyWindow(feet);KillTimer(h,2);KillTimer(h,1);Shell_NotifyIconW(NIM_DELETE,&tray);PostQuitMessage(0);return 0;
  }return DefWindowProcW(h,msg,w,l);
 }
 int WINAPI WinMain(HINSTANCE instance,HINSTANCE prev,LPSTR cmd,int show){
@@ -192,7 +197,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE prev,LPSTR cmd,int show){
  HANDLE mutex=CreateMutexW(NULL,FALSE,L"Local\\RosmontisPet_24");
  if(GetLastError()==ERROR_ALREADY_EXISTS){MessageBoxW(NULL,L"迷迭香已经在运行了，请从通知区域打开菜单。",L"迷迭香",MB_OK);return 0;}
  if(!init()){MessageBoxA(NULL,*errorMsg?errorMsg:"Texture loading failed","Rosmontis",MB_ICONERROR);return 1;}
- WNDCLASSW wc={0};wc.lpfnWndProc=proc;wc.hInstance=instance;wc.lpszClassName=L"RosmontisPet34";wc.hCursor=LoadCursor(NULL,IDC_HAND);wc.hIcon=LoadIcon(instance,MAKEINTRESOURCE(1));if(!wc.hIcon)wc.hIcon=LoadIcon(NULL,IDI_APPLICATION);
+ WNDCLASSW wc={0};wc.lpfnWndProc=proc;wc.hInstance=instance;wc.lpszClassName=L"RosmontisPet35";wc.hCursor=LoadCursor(NULL,IDC_HAND);wc.hIcon=LoadIcon(instance,MAKEINTRESOURCE(1));if(!wc.hIcon)wc.hIcon=LoadIcon(NULL,IDI_APPLICATION);
  if(!RegisterClassW(&wc))return 2;
  dc=CreateCompatibleDC(NULL);
  pet=CreateWindowExW(WS_EX_LAYERED|WS_EX_TOOLWINDOW|WS_EX_TOPMOST,wc.lpszClassName,L"迷迭香",WS_POPUP,0,0,1,1,NULL,NULL,instance,NULL);
@@ -200,7 +205,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE prev,LPSTR cmd,int show){
  feet=CreateWindowExW(WS_EX_LAYERED|WS_EX_TRANSPARENT|WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW|WS_EX_TOPMOST,L"STATIC",L"",WS_POPUP,0,0,1,1,NULL,NULL,instance,NULL);
  if(!feet){MessageBoxW(NULL,L"无法创建任务栏显示层。",L"迷迭香",MB_ICONERROR);return 4;}
  taskbarCreated=RegisterWindowMessageW(L"TaskbarCreated");
- tray.cbSize=sizeof tray;tray.hWnd=pet;tray.uID=1;tray.uFlags=NIF_ICON|NIF_TIP|NIF_MESSAGE;tray.hIcon=wc.hIcon;tray.uCallbackMessage=TRAY;lstrcpyW(tray.szTip,L"迷迭香 · 点击打开菜单");
+ tray.cbSize=sizeof tray;tray.hWnd=pet;tray.uID=1;tray.uFlags=NIF_ICON|NIF_TIP|NIF_MESSAGE;tray.hIcon=wc.hIcon;tray.uCallbackMessage=TRAY;lstrcpyW(tray.szTip,L"迷迭香 V35 · 点击打开菜单");
  Shell_NotifyIconW(NIM_ADD,&tray);resizePet();call("clickTime",GetDoubleClickTime(),0,0,0,0,0);call("command",27,0,0,0,0,0);fullStep(&fs,autoHide,foregroundFull());syncVisible();watchFull();
  MSG msg;while(GetMessageW(&msg,NULL,0,0)>0){TranslateMessage(&msg);DispatchMessageW(&msg);}
  freeGPU();flushLoop();CloseHandle(mutex);return 0;
