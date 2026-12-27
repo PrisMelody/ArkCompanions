@@ -1,0 +1,138 @@
+Ros.png
+size: 2048,2048
+filter: Linear,Linear
+repeat: none
+seatBody
+  bounds: 4,4,836,772
+coatL
+  bounds: 845,4,276,468
+coatR
+  bounds: 1126,4,260,468
+head
+  bounds: 1496,4,372,452
+chest
+  bounds: 4,781,532,372
+tail
+  bounds: 541,781,276,372
+lockL
+  bounds: 822,781,84,356
+lockR
+  bounds: 911,781,148,356
+turning
+  bounds: 1064,781,388,340
+openBook
+  bounds: 1457,781,340,308
+earL
+  bounds: 1802,781,164,228
+earR
+  bounds: 4,1158,180,212
+terminal
+  bounds: 189,1158,212,212
+bootL
+  bounds: 406,1158,148,212
+bootR
+  bounds: 559,1158,164,212
+fringe
+  bounds: 728,1158,260,180
+face
+  bounds: 993,1158,308,164
+thighL
+  bounds: 1306,1158,116,148
+thighR
+  bounds: 1427,1158,116,148
+penHand
+  bounds: 1548,1158,164,148
+skirt
+  bounds: 1717,1158,132,132
+calfL
+  bounds: 1854,1158,148,132
+calfR
+  bounds: 4,1375,148,132
+eyes
+  bounds: 157,1375,340,116
+eyes_half
+  bounds: 502,1375,340,116
+eyes_closed
+  bounds: 847,1375,340,116
+eyes_down
+  bounds: 1192,1375,340,116
+forearm
+  bounds: 1537,1375,212,100
+
+stylus
+  bounds: 160,1520,164,148
+gaze1
+  bounds: 340,1520,340,116
+gaze2
+  bounds: 686,1520,340,116
+gaze3
+  bounds: 1032,1520,340,116
+gaze4
+  bounds: 1378,1520,340,116
+gaze5
+  bounds: 4,1740,340,116
+gaze6
+  bounds: 350,1740,340,116
+gaze7
+  bounds: 696,1740,340,116
+up1
+  bounds: 1042,1740,340,116
+up2
+  bounds: 1388,1740,340,116
+up3
+  bounds: 4,1862,340,116
+read1
+  bounds: 350,1862,340,116
+read2
+  bounds: 696,1862,340,116
+read3
+  bounds: 1042,1862,340,116
+stand_eyes
+  bounds: 848,480,340,116
+stand_up1
+  bounds: 1194,480,340,116
+stand_up2
+  bounds: 1540,480,340,116
+stand_up3
+  bounds: 848,602,340,116
+stand_eyes_closed
+  bounds: 1194,602,340,116
+wide
+  bounds: 1388,1862,340,116
+seatFace
+  bounds: 1730,1520,308,164
+whiteBrows
+  bounds: 350,1650,260,40
+smile
+  bounds: 622,1650,54,18
+
+rearL
+  bounds: 1391,4,100,452
+
+rearR
+  bounds: 1873,4,100,452
+
+bangTips
+  bounds: 700,1650,164,36
+
+seatLockL
+  bounds: 1734,1686,112,360
+
+seatLockR
+  bounds: 1852,1686,160,360
+
+spread
+  bounds: 1754,1300,284,132
+
+support
+  bounds: 4,1520,132,162
+
+
+bookSleeve
+  bounds: 881,1642,172,92
+
+neckOpen
+  bounds: 1060,1642,314,92
+
+neckShort
+  bounds: 1390,1642,314,92
