@@ -1,0 +1,101 @@
+{
+  "peakFloatsFrontAndCurl": 167530,
+  "clips": {
+    "window": {
+      "duration": 9,
+      "samples": 325
+    },
+    "start": {
+      "duration": 1.27778,
+      "samples": 47
+    },
+    "brake": {
+      "duration": 0.94444,
+      "samples": 35
+    },
+    "reverse": {
+      "duration": 1.44444,
+      "samples": 53
+    },
+    "reach": {
+      "duration": 0.83333,
+      "samples": 31
+    },
+    "sway": {
+      "duration": 3.05556,
+      "samples": 111
+    },
+    "recover": {
+      "duration": 1.44444,
+      "samples": 53
+    },
+    "read": {
+      "duration": 4,
+      "samples": 145
+    },
+    "brace_loop": {
+      "duration": 0.69444,
+      "samples": 26
+    },
+    "brace_hold": {
+      "duration": 1,
+      "samples": 37
+    },
+    "doze": {
+      "duration": 24,
+      "samples": 865
+    },
+    "sleep_loop": {
+      "duration": 4,
+      "samples": 145
+    },
+    "wake": {
+      "duration": 2.5,
+      "samples": 91
+    },
+    "grin": {
+      "duration": 1.75,
+      "samples": 64
+    },
+    "curl": {
+      "duration": 4,
+      "samples": 145
+    },
+    "stretch": {
+      "duration": 4,
+      "samples": 145
+    },
+    "compact": {
+      "duration": 4,
+      "samples": 145
+    },
+    "Default": {
+      "duration": 0,
+      "samples": 1
+    },
+    "Interact": {
+      "duration": 1.2666666507720947,
+      "samples": 47
+    },
+    "Move": {
+      "duration": 1.3333333730697632,
+      "samples": 49
+    },
+    "Relax": {
+      "duration": 8,
+      "samples": 289
+    },
+    "Sit": {
+      "duration": 2,
+      "samples": 73
+    },
+    "Sleep": {
+      "duration": 4,
+      "samples": 145
+    },
+    "lift": {
+      "duration": 3.4,
+      "samples": 123
+    }
+  }
+}

@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 let b=fs.readFileSync('model/build_char_391_rosmon.skel');
-let ctx=vm.createContext({skeleton:b.buffer.slice(b.byteOffset,b.byteOffset+b.length),utf8:(b,i,n)=>Buffer.from(b,i,n).toString(),render:(b,n)=>assert(n>0&&n<1e6)});
+let ctx=vm.createContext({unpackPose:()=>6,skeleton:b.buffer.slice(b.byteOffset,b.byteOffset+b.length),utf8:(b,i,n)=>Buffer.from(b,i,n).toString(),render:(b,n)=>assert(n>0&&n<1e6)});
 vm.runInContext(fs.readFileSync('core.js','utf8'),ctx)
 const read=s=>vm.runInContext(s,ctx),{resize,command,frame,mouse,follow}=ctx;
 let run=n=>{while(n--)frame(1/30)};

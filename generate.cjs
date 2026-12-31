@@ -5,5 +5,8 @@ let src=['var window=globalThis;class TextDecoder{decode(s){return utf8(s.buffer
 'const D='+read('Ros.json')+', FRONT={rect:'+JSON.stringify(rect)+'};',
 'const rt=createSpineRuntime(skeleton,'+JSON.stringify(read('build_char_391_rosmon.atlas'))+'),nb=createNoBagLift(rt),pu=createPickupInteraction(rt,nb),F=.315,SEAT_BACK=-388*F,pose=player(D,FRONT.rect);',
 part(4,4),part(7,10),part(15,30).replace("if(y!=null)$('uncover').checked=false;",''),part(34,39).replace("$('oldStyle').checked","false"),part(56,59),'function uncovered(){return false}',part(61,61).replace('frontY=targetSurface(s)','frontY=targetSurface(s)-seatRise(m,s)').replace('floor-555*k*F','floor-662*k*F'),part(64,79),part(107,115).replaceAll(/seatX\((true|false)\)/g,'frontX'),part(144,151).replace('peekTap+=dt)>2.25','peekTap+=dt)>1.55').replace('pointer.t>.20','pointer.t>.30').replace('if(auto)autoStep(dt);','').replace('dragTarget=chooseDrop(s)','dragTarget=null'),
-fs.readFileSync('native.js','utf8')].join('\n');
+'const clips73='+fs.readFileSync('clips.json','utf8')+';',fs.readFileSync('actions73.js','utf8'),fs.readFileSync('native.js','utf8')].join('\n');
+src=src.replace('function enterFront(m,s,x,wr=true){','function enterFront(m,s,x,wr=true){clear73();')
+src=src.replace('function frontGrab(X,Y){','function frontGrab(X,Y){clear73();')
+ .replace('function respond(kind=nextTap){', "function respond(kind=nextTap){if(mode==='seat'&&!reaction&&kind==='grin'){oneShot('grin');nextTap='tilt';return}")
 fs.writeFileSync('core.js',src)

@@ -1,0 +1,252 @@
+Ros73.png
+size: 4096,4096
+filter: Linear,Linear
+repeat: none
+seatBody
+  bounds: 3,3,836,772
+flap
+  bounds: 845,3,836,772
+rearL
+  bounds: 1687,3,100,452
+rearR
+  bounds: 1793,3,100,452
+head
+  bounds: 3,781,372,452
+seatLockL
+  bounds: 381,781,112,360
+seatLockR
+  bounds: 499,781,160,360
+lapels
+  bounds: 665,781,340,242
+earL
+  bounds: 1011,781,164,228
+earR
+  bounds: 1181,781,180,212
+fringe
+  bounds: 1367,781,260,180
+face
+  bounds: 1633,781,308,164
+pages
+  bounds: 3,1239,280,160
+bareElbow
+  bounds: 289,1239,130,124
+grip
+  bounds: 425,1239,172,120
+eyes
+  bounds: 603,1239,340,116
+eyes_half
+  bounds: 949,1239,340,116
+eyes_down
+  bounds: 1295,1239,340,116
+eyes_closed
+  bounds: 1641,1239,340,116
+wide
+  bounds: 3,1405,340,116
+gaze1
+  bounds: 349,1405,340,116
+gaze2
+  bounds: 695,1405,340,116
+gaze3
+  bounds: 1041,1405,340,116
+gaze4
+  bounds: 1387,1405,340,116
+gaze5
+  bounds: 3,1527,340,116
+gaze6
+  bounds: 349,1527,340,116
+gaze7
+  bounds: 695,1527,340,116
+bracePalm
+  bounds: 1041,1527,152,112
+braceArm
+  bounds: 1199,1527,330,100
+neckOpen
+  bounds: 1535,1527,314,92
+whiteBrows
+  bounds: 3,1649,260,40
+bangTips
+  bounds: 269,1649,164,36
+lid0
+  bounds: 2340,4,578,196
+lid1
+  bounds: 2924,4,578,196
+lid2
+  bounds: 3508,4,578,196
+lid3
+  bounds: 2340,206,578,196
+lid4
+  bounds: 2924,206,578,196
+lid5
+  bounds: 3508,206,578,196
+lid6
+  bounds: 2340,408,578,196
+lid7
+  bounds: 2924,408,578,196
+lid8
+  bounds: 3508,408,578,196
+lid9
+  bounds: 2340,610,578,196
+lid10
+  bounds: 2924,610,578,196
+lid11
+  bounds: 3508,610,578,196
+lid12
+  bounds: 2340,812,578,196
+lid13
+  bounds: 2924,812,578,196
+lid14
+  bounds: 3508,812,578,196
+lid15
+  bounds: 2340,1014,578,196
+lid16
+  bounds: 2924,1014,578,196
+lid17
+  bounds: 3508,1014,578,196
+lid18
+  bounds: 2340,1216,578,196
+lid19
+  bounds: 2924,1216,578,196
+lid20
+  bounds: 3508,1216,578,196
+lid21
+  bounds: 2340,1418,578,196
+lid22
+  bounds: 2924,1418,578,196
+lid23
+  bounds: 3508,1418,578,196
+lid24
+  bounds: 2340,1620,578,196
+lid25
+  bounds: 2924,1620,578,196
+lid26
+  bounds: 3508,1620,578,196
+lid27
+  bounds: 2340,1822,578,196
+lid28
+  bounds: 2924,1822,578,196
+lid29
+  bounds: 3508,1822,578,196
+lid30
+  bounds: 2340,2024,578,196
+lid31
+  bounds: 2924,2024,578,196
+lid32
+  bounds: 3508,2024,578,196
+lid33
+  bounds: 4,2226,578,196
+lid34
+  bounds: 588,2226,578,196
+lid35
+  bounds: 1172,2226,578,196
+lid36
+  bounds: 1756,2226,578,196
+lid37
+  bounds: 2340,2226,578,196
+lid38
+  bounds: 2924,2226,578,196
+lid39
+  bounds: 3508,2226,578,196
+lid40
+  bounds: 4,2428,578,196
+lid41
+  bounds: 588,2428,578,196
+lid42
+  bounds: 1172,2428,578,196
+lid43
+  bounds: 1756,2428,578,196
+lid44
+  bounds: 2340,2428,578,196
+lid45
+  bounds: 2924,2428,578,196
+lid46
+  bounds: 3508,2428,578,196
+lid47
+  bounds: 4,2630,578,196
+shut
+  bounds: 588,2630,578,196
+up0
+  bounds: 1172,2630,578,196
+up1
+  bounds: 1756,2630,578,196
+up2
+  bounds: 2340,2630,578,196
+up3
+  bounds: 2924,2630,578,196
+up4
+  bounds: 3508,2630,578,196
+up5
+  bounds: 4,2832,578,196
+up6
+  bounds: 588,2832,578,196
+up7
+  bounds: 1172,2832,578,196
+up8
+  bounds: 1756,2832,578,196
+up9
+  bounds: 2340,2832,578,196
+up10
+  bounds: 2924,2832,578,196
+up11
+  bounds: 3508,2832,578,196
+up12
+  bounds: 4,3034,578,196
+up13
+  bounds: 588,3034,578,196
+up14
+  bounds: 1172,3034,578,196
+up15
+  bounds: 1756,3034,578,196
+up16
+  bounds: 2340,3034,578,196
+up17
+  bounds: 2924,3034,578,196
+up18
+  bounds: 3508,3034,578,196
+up19
+  bounds: 4,3236,578,196
+up20
+  bounds: 588,3236,578,196
+up21
+  bounds: 1172,3236,578,196
+up22
+  bounds: 1756,3236,578,196
+up23
+  bounds: 2340,3236,578,196
+up24
+  bounds: 2924,3236,578,196
+up25
+  bounds: 3508,3236,578,196
+up26
+  bounds: 4,3438,578,196
+up27
+  bounds: 588,3438,578,196
+up28
+  bounds: 1172,3438,578,196
+up29
+  bounds: 1756,3438,578,196
+up30
+  bounds: 2340,3438,578,196
+up31
+  bounds: 2924,3438,578,196
+happy
+  bounds: 1635,955,308,164
+yawn
+  bounds: 1185,1005,308,164
+supportUpper
+  bounds: 840,3652,248,100
+supportFore
+  bounds: 1096,3652,248,100
+bookUpper
+  bounds: 1352,3652,248,100
+bookFore
+  bounds: 1608,3652,248,100
+dress
+  bounds: 1910,5,320,328
+dressCheck
+  bounds: 3520,3455,320,328
+supportLapel
+  bounds: 1910,345,234,370
+bookLapel
+  bounds: 2010,726,211,370
+legsOnly
+  bounds: 3,3646,782,408

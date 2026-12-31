@@ -12,10 +12,12 @@ static JSContext *ctx;
 static JSValue global;
 static char errorMsg[2048];
 typedef struct{unsigned char *px;int w,h;} Atlas;
-static Atlas textures[2];
+extern unsigned char ros72[],ros72End[],curl72[],curl72End[],side72[],side72End[];
+static Atlas textures[5];
 static int ensureAtlas(int id){
  Atlas*a=textures+id;if(a->px)return 1;int nc;
- a->px=stbi_load_from_memory(id?edge:hd,id?edgeEnd-edge:hdEnd-hd,&a->w,&a->h,&nc,4);
+ unsigned char*starts[]={hd,edge,ros72,curl72,side72},*ends[]={hdEnd,edgeEnd,ros72End,curl72End,side72End};
+ a->px=stbi_load_from_memory(starts[id],ends[id]-starts[id],&a->w,&a->h,&nc,4);
  return !!a->px;
 }
 static int W,H,X,Y,SW,SH;
@@ -49,7 +51,7 @@ static void triangle(Atlas tex,float *a,float *b,float *c,float *rgba){
 #endif
 static JSValue paint(JSContext*c,JSValueConst t,int n,JSValueConst *args){
  size_t size;float *d=(float*)JS_GetArrayBuffer(c,&size,args[0]);int len,id;JS_ToInt32(c,&len,args[1]);JS_ToInt32(c,&id,args[2]);
- if(!d||len<0||len>size/4||id<0||id>1)return JS_ThrowRangeError(c,"input");
+ if(!d||len<0||len>size/4||id<0||id>4)return JS_ThrowRangeError(c,"input");
  int l=SW,r=0,up=SH,b=0;
  for(int i=0;i<len;){int count=d[i];if(count<0||count%3||count>(len-i-5)/4||i+5>len)return JS_ThrowRangeError(c,"batch");i+=5;
  for(int j=0;j<count;j++,i+=4){int x=d[i],y=d[i+1];l=low(l,x);r=high(r,x);up=low(up,y);b=high(b,y);}}
@@ -89,9 +91,11 @@ static void except(void){
 }
 #include "skin.h"
 #include "entry.h"
+#include "poses.h"
 static int init(void){
- if(!ensureAtlas(0)||!ensureAtlas(1))return 0;
+ if(!ensureAtlas(0)||!ensureAtlas(1)||!ensureAtlas(2))return 0;
  runtime=JS_NewRuntime();JS_SetMaxStackSize(runtime,2*1024*1024);ctx=JS_NewContext(runtime);global=JS_GetGlobalObject(ctx);
+JS_SetPropertyStr(ctx,global,"unpackPose",JS_NewCFunction(ctx,unpackPose,"unpackPose",5));
 JS_SetPropertyStr(ctx,global,"unpackEntry",JS_NewCFunction(ctx,unpackEntry,"unpackEntry",5));
 JS_SetPropertyStr(ctx,global,"skinPart",JS_NewCFunction(ctx,skinPart,"skinPart",5));
 JS_SetPropertyStr(ctx,global,"replay",JS_NewCFunction(ctx,replay,"replay",2));

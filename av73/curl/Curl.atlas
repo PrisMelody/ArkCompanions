@@ -1,0 +1,98 @@
+Curl.png
+size: 2048,2048
+filter: Linear,Linear
+repeat: none
+R_Hair
+  bounds: 3,3,226,552
+L_Hair
+  bounds: 235,3,259,474
+R_Coat
+  bounds: 500,3,389,465
+L_Coat
+  bounds: 895,3,269,449
+Head
+  bounds: 1170,3,446,430
+Coat_Belt
+  bounds: 1622,3,133,408
+Waist
+  bounds: 3,561,324,406
+Front_Hair_B
+  bounds: 333,561,318,406
+Coat_Back
+  bounds: 657,561,639,397
+Front_Hair_C
+  bounds: 1302,561,172,396
+Tail
+  bounds: 1480,561,333,341
+L_Calf
+  bounds: 1819,561,177,318
+R_Calf
+  bounds: 3,973,185,315
+R_Coat_Collar
+  bounds: 194,973,138,246
+Back_Hair
+  bounds: 338,973,206,244
+Hood_R
+  bounds: 550,973,323,228
+R_Ear
+  bounds: 879,973,195,228
+Front_Hair_A
+  bounds: 1080,973,148,217
+Hood_Back_B
+  bounds: 1234,973,467,215
+L_Ear
+  bounds: 1707,973,207,204
+R_Arm
+  bounds: 3,1294,128,188
+R_Leg
+  bounds: 137,1294,208,181
+Hood_Back_A
+  bounds: 351,1294,206,176
+L_Leg
+  bounds: 563,1294,201,166
+L_Arm
+  bounds: 770,1294,120,159
+L_Forearm
+  bounds: 896,1294,100,153
+Hood_L
+  bounds: 1002,1294,73,145
+R_Forearm
+  bounds: 1081,1294,289,143
+L_Foot
+  bounds: 1376,1294,184,139
+Hood_R2
+  bounds: 1566,1294,164,136
+R_Foot
+  bounds: 1736,1294,190,134
+R_Hood_Belt
+  bounds: 1932,1294,106,117
+Hood_L2
+  bounds: 3,1488,145,115
+Tie
+  bounds: 154,1488,66,105
+R_Eye_A
+  bounds: 226,1488,79,85
+R_Eye_B
+  bounds: 311,1488,118,79
+L_Eye_A
+  bounds: 435,1488,61,79
+L_Eye_B
+  bounds: 502,1488,69,77
+R_Eyelash
+  bounds: 577,1488,145,68
+L_Eyelash
+  bounds: 728,1488,87,59
+L_Eye_C
+  bounds: 821,1488,31,28
+R_Eye_C
+  bounds: 858,1488,31,28
+R_Eyebrow
+  bounds: 895,1488,93,24
+L_Eyebrow
+  bounds: 994,1488,32,15
+L_Eyeshadow
+  bounds: 1032,1488,30,12
+R_Eyeshadow
+  bounds: 1068,1488,35,12
+Mouth
+  bounds: 1109,1488,25,6

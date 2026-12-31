@@ -6,7 +6,7 @@ typedef struct {
  ID3D11Device *dev; ID3D11DeviceContext *ctx;
  ID3D11Texture2D *rt,*resolve,*read;
  ID3D11RenderTargetView *view;
- ID3D11ShaderResourceView *srv[2];
+ ID3D11ShaderResourceView *srv[5];
  ID3D11VertexShader *vs; ID3D11PixelShader *ps;
  ID3D11InputLayout *layout; ID3D11Buffer *vb;
  ID3D11SamplerState *sample; ID3D11BlendState *blend;
@@ -25,7 +25,7 @@ static void freeTargets(){
 }
 static void freeGPU(){
  if(gp.ctx)ID3D11DeviceContext_ClearState(gp.ctx);
- freeTargets();DROP(gp.vb);DROP(gp.layout);DROP(gp.vs);DROP(gp.ps);DROP(gp.srv[0]);DROP(gp.srv[1]);DROP(gp.blend);DROP(gp.raster);DROP(gp.sample);DROP(gp.ctx);DROP(gp.dev);
+ freeTargets();DROP(gp.vb);DROP(gp.layout);DROP(gp.vs);DROP(gp.ps);DROP(gp.srv[0]);DROP(gp.srv[1]);DROP(gp.srv[2]);DROP(gp.srv[3]);DROP(gp.srv[4]);DROP(gp.blend);DROP(gp.raster);DROP(gp.sample);DROP(gp.ctx);DROP(gp.dev);
  memset(&gp,0,sizeof gp);
  if(compilerModule)FreeLibrary(compilerModule);
  if(d3dModule)FreeLibrary(d3dModule);

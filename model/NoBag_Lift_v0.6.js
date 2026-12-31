@@ -12,7 +12,7 @@ function createNoBagLift(runtime){
  const bagSlots=['F_Bag_A','F_Bag_B','F_Bag_C','F_Bag_D'];
  const bagSet=new Set(bagSlots);
  function noBag(p){for(let n of bagSlots){let s=p.slots[slotIndex.get(n)];if(s)s.attach=null;}return p;}
- function draw(p){return rt.drawables(noBag(p));}
+ function draw(p){let d=rt.drawables(noBag(p));if(p.slots[slotIndex.get('F_R_Eyelash')].attach==='F_Eyelash'&&!p.slots[slotIndex.get('F_L_Eyelash')].attach)d=d.filter(m=>!/^F_[LR]_Eye_[ABC]$/.test(m.name));return d;}
  const slot=(p,n)=>p.slots[slotIndex.get(n)],bone=(p,n)=>p.bones[boneIndex.get(n)];
  function setSlot(p,n,attachment,alpha=1){let s=slot(p,n);if(!s)return;s.attach=attachment;let rgb=rt.model.slots[slotIndex.get(n)].color>>>0;s.color=((rgb&0xffffff00)|Math.round(clamp(alpha,0,1)*255))>>>0;}
  const armBones=['F_L_Arm','F_L_Forearm','F_L_Hand','F_L_Diary','F_R_Arm','F_R_Forearm','F_R_Hand','F_R_Diary','F_R_Pen'];

@@ -22,26 +22,31 @@ function seatRise(m,s){
  return Math.min(geo.k*15,Math.max(0,geo.k*(m==='seat'?98:101)+1-geo.bar))
 }
 function reset(){
+ clear73()
  entryTime=-1;petting=tap=null;stale=false;serial++;pointer=pending=manualTarget=stopBlend=null;dir=1;paused=walking=roam=false;mode='side';sideSurface='taskbar';machine.placeIdle(geo.w*.68,geo.h,geo.h)
 }
 function command(i){
  sync()
  if(i===10){paused=!paused;return}
  if(pointer)return
- exitEntry();petting=tap=null
+ clear73();exitEntry();petting=tap=null
  paused=false;roam=false;manualTarget=null
  let x=mode==='side'?getSide().x:frontX
  switch(i){
+ case 29:case 30:case 31:case 32:case 33:case 34:case 35:
+   reading=true
+   enterFront(i>=34?'sideSeat':'seat',mode!=='side'&&frontSurface==='window'?'window':'taskbar',x)
+   rest73=['doze','sleep_loop','curl','stretch','compact','Sleep','Relax'][i-29];break
  case 27:reset();entryTime=0;break
  case 28:enterSide(false);startPetting();break
  case 1: startWalk();break
  case 2: enterSide(false);break
  case 3: case 4: case 5:
-   preferSide=i===5;reading=i===3
-   enterFront(i===5?'sideSeat':'seat',mode!=='side'&&frontSurface==='window'?'window':'taskbar',x);break
+   preferSide=i===5;reading=true
+   enterFront(i===5?'sideSeat':'seat',mode!=='side'&&frontSurface==='window'?'window':'taskbar',x);if(i===4)rest73='doze';break
  case 23: case 24: case 25:
-   preferSide=i===25;reading=i===23
-   enterFront(preferSide?'sideSeat':'seat','taskbar',x);break
+   preferSide=i===25;reading=true
+   enterFront(preferSide?'sideSeat':'seat','taskbar',x);if(i===24)rest73='doze';break
  case 6: startPeek('left');break
  case 7:startPeek('right');break
  case 8:turn();break
@@ -70,7 +75,7 @@ function mouse(i,x,y,l,r,top){
  if(!pending)machine.move(x,y)
  if(i!==3)return
  const twice=pointer.second;pointer=null
- if(pending){pending=null;if(mode==='peek')peekTouch();else if(mode==='seat')respond();else turn();return}
+ if(pending){pending=null;if(mode==='peek')peekTouch();else if(mode==='seat')touch73();else turn();return}
  let st=machine.get()
  if(st.phase==='pressed'){
    machine.deferTap()
@@ -92,10 +97,13 @@ function mouse(i,x,y,l,r,top){
  }
  machine.up()
 }
-function follow(l,r,top){
+function follow(l,r,top,ms=0){
  if(mode==='side'||frontSurface!=='window')return 0
  if(top<1||geo.box.left!==l||geo.box.right!==r||geo.box.top!==top)serial++;
- if(top<1){enterSide(false);return 0}
+ if(top<1){clear73();enterSide(false);return 0}
+ if(mode==='sideSeat'&&rest73&&(l!==geo.box.left||r!==geo.box.right||top!==geo.box.top))clear73()
+ const edge=Math.min(35*geo.k,(r-l)*.2)
+ sampleMotion(clamp(l+(r-l)*anchor,l+edge,r-edge),top,ms)
  geo.box={left:l,right:r,top};positionFront(mode,'window',l+(r-l)*anchor);return 1
 }
 let rate=24;function changeRate(n){rate=n;serial++}
@@ -119,11 +127,12 @@ function frame(dt){
  if(petting&&!paused&&(petting.t+=dt)>=pu.patDuration){
    machine.finishPat(pu.patDuration);petting=null;serial++;dt=0
  }
+ advance73(dt)
  const idle=!petting&&mode==='side'&&!walking&&!stopBlend&&machine.get().phase==='idle'
  let cycle=0,phase=0
  if(!paused&&!pointer&&!roam&&!(mode==="seat"&&reaction)&&!pending){
    if(idle){cycle=8;phase=machine.get().idleT}
-   if(mode==='seat'&&clock>=1.7&&!focus){cycle=12;phase=clock}
+   if(mode==='seat'&&!action73&&rest73!=='doze'&&!focus){cycle=4;phase=clock}
    if(mode==='stand'||(mode==='peek'&&peekTap<0&&frontTime>=1.3)){cycle=12;phase=frontTime}
  }
  let idx=cycle?Math.floor((phase+dt)*rate+1e-6)%(cycle*rate):-1
@@ -142,10 +151,14 @@ function frame(dt){
    data[off++]=tri.length;for(let j=0;j<4;j++)data[off++]=color[j]
    for(let j of tri){
     let a=ps[j][0]*f,b=ps[j][1]*(front?1:-1),u=front?uv[j].uv:uv[j]
-    data[off++]=x+a*c-b*s;data[off++]=y+a*s+b*c;data[off++]=front?u[0]:u[0]*2016/4064;data[off++]=front?u[1]:u[1]*2016/2048
+    data[off++]=x+a*c-b*s;data[off++]=y+a*s+b*c;data[off++]=front?u[0]:u[0];data[off++]=front?u[1]:u[1]
    }
  }
  const front=mode!=='side'&&mode!=='sideSeat'
+ if(mode==='seat'&&!reaction&&!focus){
+  draw73(k)
+  return overBar+(paused?1:0)+(action73||rest73==='doze'||pointer?4:0)
+ }
  if(front){
   const p=frontPose(),z=k*F
   if(!p.fast)batch(p.pos,p.vertices,p.triangles,frontX,frontY,1,z,0,[1,1,1,1],true)
@@ -171,10 +184,15 @@ function frame(dt){
  }
  else{
   let st=mode==='side'?getSide():{pose:seatedSide(),x:frontX-dir*32*k,y:frontY,angle:0}
+  if(mode==='sideSeat'&&(rest73==='Sleep'||rest73==='Relax')){
+   const sleep=rest73==='Sleep'
+   st.pose=nb.noBag(rt.sampleAnimation(rest73,frontTime%(sleep?4:8)))
+   st.x=frontX+dir*(sleep?63:0)*k;st.y=targetSurface(frontSurface)-(sleep?7:0)*k
+  }
   let a=st.angle*Math.PI/180
   if(petting)st.pose=pu.patPose(petting.start,petting.t,petting.soft)
   for(let d of petDraw(nb,st.pose))if(d.color[3]>.002)batch(d.pos,d.uv,d.tri,st.x,st.y,dir,k*Math.cos(a),k*Math.sin(a),d.color,false)
  }
- render(data.buffer,off,+front)
+ render(data.buffer,off,front?1:4)
  return overBar+(paused?1:0)+(roam?2:0)+((mode==="side"&&(walking||machine.get().phase!=="idle")||(mode==="seat"&&(reaction||clock<1.7||focus&&clock-focus.time<.55))||(mode==="peek"&&(peekTap>=0||frontTime<1.3))||pointer||petting||tap)?4:0)
 }

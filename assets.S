@@ -19,3 +19,17 @@ skelEnd:
 entryData:
 .incbin "entry.bin"
 entryEnd:
+.globl ros72,ros72End,curl72,curl72End,side72,side72End,poses72,poses72End
+ros72:
+.incbin "av73/front/Ros73.png"
+ros72End:
+curl72:
+.incbin "av73/curl/Curl.png"
+curl72End:
+side72:
+.incbin "av73/HD.png"
+side72End:
+.balign 4
+poses72:
+.incbin "poses.bin"
+poses72End:

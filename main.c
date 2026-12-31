@@ -67,24 +67,77 @@ static BOOL CALLBACK findTop(HWND h,LPARAM arg){
  if(t->y>r.top&&t->y<r.bottom)return FALSE;
  }return TRUE;
 }
+// Geometry of the last submitted bitmap. All hook callbacks run on our UI thread.
+// Never evaluate QuickJS or rebuild the image from a location notification.
+static HWINEVENTHOOK moveHook;
+static HWND tracked,painted;
+static RECT paintedBox;
+static POINT paintedAt;
+static double ratio,edgeInset;
+static int queuedMove;
+#define FOLLOW_NOW (WM_APP+36)
+static void CALLBACK moved(HWINEVENTHOOK hook,DWORD event,HWND h,LONG obj,LONG child,DWORD thread,DWORD ms){
+ if(h!=docked||!h||obj!=OBJID_WINDOW||child!=CHILDID_SELF||queuedMove||closing)return;
+ queuedMove=PostMessageW(pet,FOLLOW_NOW,0,0);
+}
+static void trackDock(void){
+ if(tracked==docked)return;
+ if(moveHook)UnhookWinEvent(moveHook);
+ moveHook=NULL;painted=NULL;tracked=docked;
+ if(docked){
+  DWORD pid=0,tid=GetWindowThreadProcessId(docked,&pid);
+  if(tid)moveHook=SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE,EVENT_OBJECT_LOCATIONCHANGE,
+    NULL,moved,pid,tid,WINEVENT_OUTOFCONTEXT|WINEVENT_SKIPOWNPROCESS);
+ }
+}
+static double anchorX(RECT r){
+ double width=r.right-r.left,inset=fmin(edgeInset,width*.2);
+ return r.left+fmax(inset,fmin(width-inset,width*ratio));
+}
+static double motionMs(void){
+ LARGE_INTEGER t,f;QueryPerformanceFrequency(&f);QueryPerformanceCounter(&t);
+ return t.QuadPart*1000.0/f.QuadPart;
+}
+static POINT latestPoint(int sample){
+ RECT r;POINT pt=paintedAt;
+ if(painted&&painted==docked&&bounds(docked,&r)){
+  if(sample)call("sampleMotion",anchorX(r),r.top,motionMs(),0,0,0);
+  pt.x+=(LONG)lround(anchorX(r)-anchorX(paintedBox));
+  pt.y+=r.top-paintedBox.top;
+ }
+ return pt;
+}
+static void fastMove(void){
+ queuedMove=0;
+ if(!painted||painted!=docked||closing||hidden||menuOpen||dragging||fs.suppressed)return;
+ POINT pt=latestPoint(1);
+ SetWindowPos(pet,NULL,pt.x,pt.y,0,0,SWP_NOZORDER|SWP_NOACTIVATE|SWP_NOSIZE|SWP_NOOWNERZORDER);
+}
 static void input(int i){
  POINT p;GetCursorPos(&p);Target t={p.x-area.left,p.y-area.top,NULL,{0}};
  if(i==3&&t.y<floorY)EnumWindows(findTop,(LPARAM)&t);
  int attached=call("mouse",i,t.x,t.y,t.r.left,t.r.right,t.r.top);
- if(attached)docked=t.h;
+ if(attached){
+  docked=t.h;painted=NULL;ratio=(t.x-t.r.left)/(double)(t.r.right-t.r.left);
+  edgeInset=35*fmin(.54*dpi*zoom/100,fmin(floorY/510.,SW/450.));
+  trackDock();
+ }
 }
 static void display(){
  if(hidden||fs.suppressed||menuOpen||closing)return;
- if(docked){RECT r={0};if(!bounds(docked,&r))r.top=0;
+ RECT r={0};trackDock();
+ if(docked){if(!bounds(docked,&r))r.top=0;
  static RECT lastDock;
  if((state&1)&&r.top&&EqualRect(&r,&lastDock)&&GetTickCount64()-then>100)return;
  lastDock=r;
- if(!call("follow",r.left,r.right,r.top,0,0,0))docked=NULL;}
+ if(!call("follow",r.left,r.right,r.top,motionMs(),0,0)){docked=NULL;trackDock();}}
  ULONGLONG now=GetTickCount64();double dt=fmin(.15,(now-then)*.001);then=now;
  state=call("frame",dt,0,0,0,0,0);
  schedule();
  if(*errorMsg||!pixels){closing=1;MessageBoxA(NULL,errorMsg,"Rosmontis",MB_ICONERROR);DestroyWindow(pet);return;}
  POINT dest={area.left+X,area.top+Y},source={0,0};SIZE size={W,high(1,low(H,floorY-Y))};
+ painted=dragging?NULL:docked;paintedBox=r;paintedAt=dest;
+ if(painted)dest=latestPoint(0);
  BLENDFUNCTION bf={AC_SRC_OVER,0,255,AC_SRC_ALPHA};
  // Only the portion above the taskbar receives mouse events. The
  // remaining scanlines are presented by a non-activating transparent HWND.
@@ -143,10 +196,18 @@ static void menu(){
  item(27,"重新出场");item(28,"摸摸头");sep();item(11,"自由活动");item(1,"行走");item(2,"站定");item(12,"正面站立");sep();
  HMENU sit=CreatePopupMenu();
  AppendMenuW(sit,MF_STRING,23,L"正坐阅读");
- AppendMenuW(sit,MF_STRING,24,L"正坐写字");
+ AppendMenuW(sit,MF_STRING,24,L"阅读打盹");
  AppendMenuW(sit,MF_STRING,25,L"侧坐");
  AppendMenuW(m,MF_POPUP,(UINT_PTR)sit,barHeight?L"坐到任务栏上":L"坐到工作区下沿");
- item(3,"坐下阅读");item(4,"坐下写字");item(5,"侧坐");item(13,"抬头 / 低头");item(8,"正侧切换");sep();
+ item(3,"坐下阅读");item(4,"阅读打盹");item(5,"侧坐");item(13,"抬头 / 低头");item(8,"正侧切换");sep();
+ HMENU rest=CreatePopupMenu();
+ AppendMenuW(rest,MF_STRING,30,L"正面睡熟");
+ AppendMenuW(rest,MF_STRING,31,L"抱膝 A");
+ AppendMenuW(rest,MF_STRING,32,L"抱膝 B");
+ AppendMenuW(rest,MF_STRING,33,L"抱膝收腿");
+ AppendMenuW(rest,MF_STRING,34,L"侧卧");
+ AppendMenuW(rest,MF_STRING,35,L"侧身放松");
+ AppendMenuW(m,MF_POPUP,(UINT_PTR)rest,L"休息动作");
  item(6,"左侧探身");item(7,"右侧探身");sep();
  HMENU sizes=CreatePopupMenu();for(int i=75;i<=150;i+=25){wchar_t label[32];swprintf(label,32,L"%d%%",i);AppendMenuW(sizes,MF_STRING|(zoom==i?MF_CHECKED:0),i,label);}
  AppendMenuW(m,MF_POPUP,(UINT_PTR)sizes,L"大小（返回任务栏）");
@@ -181,15 +242,16 @@ static void menu(){
 static LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM w,LPARAM l){
  if(taskbarCreated&&msg==taskbarCreated){Shell_NotifyIconW(NIM_ADD,&tray);checkFeet();return 0;}
  switch(msg){
+ case FOLLOW_NOW:fastMove();return 0;
  case WM_MOUSEACTIVATE:return MA_NOACTIVATE;
  case WM_LBUTTONDOWN:if(!menuOpen&&!dragging&&!(state&1)){dragging=1;then=GetTickCount64();SetCapture(h);input(1);schedule();}return 0;
  case WM_MOUSEMOVE:if(dragging)input(2);return 0;
- case WM_LBUTTONUP:case WM_CAPTURECHANGED:if(dragging){dragging=0;input(3);ReleaseCapture();}return 0;
+ case WM_LBUTTONUP:case WM_CAPTURECHANGED:if(dragging){dragging=0;input(3);ReleaseCapture();if(docked)display();}return 0;
  case WM_RBUTTONUP:menu();return 0;
  case TRAY:if(l==WM_RBUTTONUP||l==WM_LBUTTONUP)menu();return 0;
  case WM_SETTINGCHANGE:if(w!=SPI_SETWORKAREA)return 0;case WM_DISPLAYCHANGE:if(pet&&ctx)resizePet();return 0;
  case WM_TIMER:if(w==FEET_TIMER)checkFeet();else if(w==2)pollFull();else if(w==1&&(!(state&1)||docked))display();return 0;
- case WM_DESTROY:closing=1;watchFeet(0);if(feet)DestroyWindow(feet);KillTimer(h,2);KillTimer(h,1);Shell_NotifyIconW(NIM_DELETE,&tray);PostQuitMessage(0);return 0;
+ case WM_DESTROY:closing=1;docked=NULL;trackDock();watchFeet(0);if(feet)DestroyWindow(feet);KillTimer(h,2);KillTimer(h,1);Shell_NotifyIconW(NIM_DELETE,&tray);PostQuitMessage(0);return 0;
  }return DefWindowProcW(h,msg,w,l);
 }
 int WINAPI WinMain(HINSTANCE instance,HINSTANCE prev,LPSTR cmd,int show){
@@ -197,7 +259,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE prev,LPSTR cmd,int show){
  HANDLE mutex=CreateMutexW(NULL,FALSE,L"Local\\RosmontisPet_24");
  if(GetLastError()==ERROR_ALREADY_EXISTS){MessageBoxW(NULL,L"迷迭香已经在运行了，请从通知区域打开菜单。",L"迷迭香",MB_OK);return 0;}
  if(!init()){MessageBoxA(NULL,*errorMsg?errorMsg:"Texture loading failed","Rosmontis",MB_ICONERROR);return 1;}
- WNDCLASSW wc={0};wc.lpfnWndProc=proc;wc.hInstance=instance;wc.lpszClassName=L"RosmontisPet35";wc.hCursor=LoadCursor(NULL,IDC_HAND);wc.hIcon=LoadIcon(instance,MAKEINTRESOURCE(1));if(!wc.hIcon)wc.hIcon=LoadIcon(NULL,IDI_APPLICATION);
+ WNDCLASSW wc={0};wc.lpfnWndProc=proc;wc.hInstance=instance;wc.lpszClassName=L"RosmontisPet37";wc.hCursor=LoadCursor(NULL,IDC_HAND);wc.hIcon=LoadIcon(instance,MAKEINTRESOURCE(1));if(!wc.hIcon)wc.hIcon=LoadIcon(NULL,IDI_APPLICATION);
  if(!RegisterClassW(&wc))return 2;
  dc=CreateCompatibleDC(NULL);
  pet=CreateWindowExW(WS_EX_LAYERED|WS_EX_TOOLWINDOW|WS_EX_TOPMOST,wc.lpszClassName,L"迷迭香",WS_POPUP,0,0,1,1,NULL,NULL,instance,NULL);
@@ -205,7 +267,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE prev,LPSTR cmd,int show){
  feet=CreateWindowExW(WS_EX_LAYERED|WS_EX_TRANSPARENT|WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW|WS_EX_TOPMOST,L"STATIC",L"",WS_POPUP,0,0,1,1,NULL,NULL,instance,NULL);
  if(!feet){MessageBoxW(NULL,L"无法创建任务栏显示层。",L"迷迭香",MB_ICONERROR);return 4;}
  taskbarCreated=RegisterWindowMessageW(L"TaskbarCreated");
- tray.cbSize=sizeof tray;tray.hWnd=pet;tray.uID=1;tray.uFlags=NIF_ICON|NIF_TIP|NIF_MESSAGE;tray.hIcon=wc.hIcon;tray.uCallbackMessage=TRAY;lstrcpyW(tray.szTip,L"迷迭香 V35 · 点击打开菜单");
+ tray.cbSize=sizeof tray;tray.hWnd=pet;tray.uID=1;tray.uFlags=NIF_ICON|NIF_TIP|NIF_MESSAGE;tray.hIcon=wc.hIcon;tray.uCallbackMessage=TRAY;lstrcpyW(tray.szTip,L"迷迭香 CV37 / AV73 · 点击打开菜单");
  Shell_NotifyIconW(NIM_ADD,&tray);resizePet();call("clickTime",GetDoubleClickTime(),0,0,0,0,0);call("command",27,0,0,0,0,0);fullStep(&fs,autoHide,foregroundFull());syncVisible();watchFull();
  MSG msg;while(GetMessageW(&msg,NULL,0,0)>0){TranslateMessage(&msg);DispatchMessageW(&msg);}
  freeGPU();flushLoop();CloseHandle(mutex);return 0;
